@@ -1,0 +1,30 @@
+# Environment variables
+.env
+.env.local
+!.env.example
+
+# Persistent local data (SQLite + ChromaDB)
+data/
+backend/data/
+*.db
+*.db-shm
+*.db-wal
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Node / Next.js
+node_modules/
+frontend/.next/
+frontend/out/
+frontend/next-env.d.ts
+*.tsbuildinfo
+
+# Logs & OS
+*.log
+.DS_Store
+.vscode/
