@@ -1,0 +1,18 @@
+services:
+  ragchat:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env
+    environment:
+      - DATA_DIR=/app/data
+      - FRONTEND_DIST_DIR=/app/frontend_dist
+    volumes:
+      - ragchat_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  ragchat_data:
