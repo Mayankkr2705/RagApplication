@@ -26,7 +26,6 @@ FastAPI Backend (backend/)
 - **Chunk Inspector:** View the exact indexed chunks and page numbers stored in ChromaDB for each document.
 - **Streaming Chat with Citations:** Real-time SSE answers from `gemini-3.5-flash-lite` with collapsible source excerpts, similarity scores, document filter pills, and configurable `top-k`.
 - **JWT Authentication:** Email/password signup and login with `bcrypt` hashing and strict per-user isolation on documents, vectors, and chat history.
-- **Single-Container Deployment:** Multi-stage `Dockerfile` bundles the static Next.js export into FastAPI so you can deploy one service anywhere.
 
 ## Project Structure
 
@@ -52,9 +51,8 @@ frontend/
     ChatView.tsx        # Streaming chat UI with citations & retrieval filters
     KnowledgeBaseView.tsx # File upload, URL ingestion & Chunk Inspector
   lib/api.ts            # Typed API & SSE streaming client
-Dockerfile              # Single-container production build
-docker-compose.yml      # Local Docker setup with persistent volume
-render.yaml             # Render Blueprint with persistent disk
+run-backend.bat         # Windows script to start the FastAPI backend
+run-frontend.bat        # Windows script to start the Next.js frontend
 ```
 
 ## Local Setup
@@ -64,6 +62,20 @@ render.yaml             # Render Blueprint with persistent disk
 - Python 3.11+ (or [`uv`](https://docs.astral.sh/uv/))
 - Node.js 20+
 - A [Gemini API key](https://aistudio.google.com/apikey)
+
+### Quick Start (Windows Scripts)
+
+Run the backend and frontend in two separate terminals (or double-click each script):
+
+```bat
+run-backend.bat
+```
+
+```bat
+run-frontend.bat
+```
+
+Each script automatically copies `.env.example` if needed, sets up missing dependencies (`backend\.venv` or `frontend\node_modules`), and starts the respective dev server. Make sure `GEMINI_API_KEY` and `JWT_SECRET` are set in `backend\.env`.
 
 ### 1. Backend (FastAPI + ChromaDB)
 
@@ -103,27 +115,10 @@ python backend/tests/test_core.py
 
 ## Deployment
 
-### Option 1: Docker Compose (local or VPS)
+Deploy the frontend and backend separately without Docker:
 
-```bash
-cp backend/.env.example backend/.env
-# Fill in GEMINI_API_KEY and JWT_SECRET
-docker compose up --build
-```
-
-The full app (UI + API) runs at `http://localhost:8000` with SQLite and ChromaDB persisted in the `ragchat_data` Docker volume.
-
-### Option 2: Render (one-click single service)
-
-1. Push this repo to GitHub.
-2. On [Render](https://render.com/), choose **New → Blueprint** and select this repo (uses `render.yaml`).
-3. Set `GEMINI_API_KEY` when prompted (`JWT_SECRET` is auto-generated).
-4. Persistent disk `/app/data` stores both SQLite and ChromaDB across restarts.
-
-### Option 3: Split Deploy (Vercel + Render/Railway)
-
-- Deploy `frontend/` to Vercel with `NEXT_PUBLIC_API_URL=https://your-backend-url`.
-- Deploy `backend/` (using `backend/Dockerfile`) to Render/Railway with `CORS_ORIGINS=https://your-vercel-url`, `GEMINI_API_KEY`, and `JWT_SECRET`.
+- **Backend:** Run `pip install -r backend/requirements.txt` and start with `uvicorn app.main:app --host 0.0.0.0 --port $PORT` (from `backend/`), setting `GEMINI_API_KEY`, `JWT_SECRET`, and `CORS_ORIGINS=https://your-frontend-url`. Mount persistent storage at `DATA_DIR` for SQLite and ChromaDB.
+- **Frontend:** Deploy `frontend/` (e.g., Vercel or any static host) with `NEXT_PUBLIC_API_URL=https://your-backend-url` and build command `npm run build` (outputs static files to `frontend/out`).
 
 ## API Endpoints
 

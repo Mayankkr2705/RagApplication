@@ -64,7 +64,7 @@ app.include_router(auth_router.router)
 app.include_router(documents_router.router)
 app.include_router(chat_router.router)
 
-# Serve static Next.js export when FRONTEND_DIST_DIR is configured (e.g., single-container Docker deploy)
+# Serve static Next.js export when FRONTEND_DIST_DIR is configured
 if settings.frontend_dist_dir:
     dist_path = Path(settings.frontend_dist_dir).resolve()
     if dist_path.is_dir():
